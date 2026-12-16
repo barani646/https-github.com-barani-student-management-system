@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barani | Student Management System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f8f8f8;color:#222}
+header{background:#111;color:#fff;padding:20px 8%;display:flex;justify-content:space-between;align-items:center}
+header span{color:#ff2d2d}
+section{padding:30px 8%}
+.form-box{background:#fff;padding:25px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.07);max-width:700px;margin:auto}
+input,select{width:100%;padding:12px;margin-bottom:12px;border:1px solid #ddd;border-radius:8px}
+.row{display:flex;gap:12px}.row input,.row select{flex:1}
+.btn{background:#ff2d2d;color:#fff;padding:12px 25px;border:none;border-radius:8px;font-weight:700;cursor:pointer;width:100%}
+.btn2{background:#111}
+.search-box{max-width:700px;margin:20px auto 0;display:flex;gap:10px}
+table{width:100%;background:#fff;border-collapse:collapse;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.07);margin-top:20px}
+th{background:#111;color:#fff;padding:12px;text-align:left;font-size:14px}td{padding:12px;border-bottom:1px solid #eee;font-size:14px}
+.edit{background:#ff2d2d;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer}
+.del{background:#111;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;margin-left:5px}
+.stats{display:flex;gap:15px;max-width:700px;margin:auto;flex-wrap:wrap}
+.stat{background:#fff;flex:1;min-width:150px;padding:20px;border-radius:12px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.stat h1{color:#ff2d2d}
+footer{background:#111;color:#888;text-align:center;padding:20px;margin-top:30px}
+@media(max-width:600px){.row{flex-direction:column}th,td{padding:8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><h2>BARANI<span>.</span> Student System</h2><p style="font-size:13px;color:#aaa">Manage Students Easily</p></header>
+<section>
+<div class="stats"><div class="stat"><h1 id="totalCount">0</h1><p>Total Students</p></div><div class="stat"><h1 id="maleCount">0</h1><p>Male</p></div><div class="stat"><h1 id="femaleCount">0</h1><p>Female</p></div></div>
+<div class="form-box" style="margin-top:25px"><h2 id="formTitle">Add New Student</h2><input id="name" placeholder="Student Name"><div class="row"><input id="roll" placeholder="Roll Number"><input id="age" type="number" placeholder="Age"></div><div class="row"><select id="gender"><option value="Male">Male</option><option value="Female">Female</option></select><select id="course"><option>B.Tech CSE</option><option>B.Tech IT</option><option>BCA</option><option>B.Sc CS</option><option>MCA</option></select></div><input id="email" placeholder="Email"><input type="hidden" id="editIndex" value="-1"><button class="btn" onclick="saveStudent()" id="saveBtn">Add Student</button><button class="btn btn2" onclick="clearForm()" style="margin-top:10px">Clear</button></div>
+<div class="search-box"><input id="search" placeholder="Search by Name / Roll / Course..." onkeyup="render()"><select id="filterCourse" onchange="render()" style="width:180px"><option value="all">All Courses</option><option>B.Tech CSE</option><option>B.Tech IT</option><option>BCA</option><option>B.Sc CS</option><option>MCA</option></select></div>
+<div style="max-width:900px;margin:auto;overflow-x:auto"><table><thead><tr><th>Roll</th><th>Name</th><th>Age</th><th>Gender</th><th>Course</th><th>Email</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table><p id="empty" style="text-align:center;color:#888;margin-top:20px"></p></div>
+</section>
+<footer><p>© 2026 Barani | Built for Vinix Technologies - Task 4</p></footer>
+<script>
+let students=JSON.parse(localStorage.getItem("students"))||[{name:"Barani",roll:"101",age:20,gender:"Male",course:"B.Tech CSE",email:"barani@gmail.com"},{name:"Priya",roll:"102",age:19,gender:"Female",course:"BCA",email:"priya@gmail.com"}];
+function saveStudent(){let name=document.getElementById("name").value.trim();let roll=document.getElementById("roll").value.trim();let age=document.getElementById("age").value;let gender=document.getElementById("gender").value;let course=document.getElementById("course").value;let email=document.getElementById("email").value.trim();let idx=document.getElementById("editIndex").value;if(!name||!roll||!age||!email){alert("Please fill all fields");return}let obj={name,roll,age,gender,course,email};if(idx=="-1"){students.push(obj)}else{students[idx]=obj;document.getElementById("editIndex").value="-1";document.getElementById("formTitle").innerText="Add New Student";document.getElementById("saveBtn").innerText="Add Student"}localStorage.setItem("students",JSON.stringify(students));clearForm();render();alert("Student Saved Successfully!")}
+function editStudent(i){let s=students[i];document.getElementById("name").value=s.name;document.getElementById("roll").value=s.roll;document.getElementById("age").value=s.age;document.getElementById("gender").value=s.gender;document.getElementById("course").value=s.course;document.getElementById("email").value=s.email;document.getElementById("editIndex").value=i;document.getElementById("formTitle").innerText="Edit Student";document.getElementById("saveBtn").innerText="Update Student";window.scrollTo({top:0,behavior:"smooth"})}
+function deleteStudent(i){if(confirm("Delete this student?")){students.splice(i,1);localStorage.setItem("students",JSON.stringify(students));render()}}
+function clearForm(){["name","roll","age","email"].forEach(id=>document.getElementById(id).value="");document.getElementById("editIndex").value="-1"}
+function render(){let q=document.getElementById("search").value.toLowerCase();let f=document.getElementById("filterCourse").value;let filtered=students.filter(s=>(s.name.toLowerCase().includes(q)||s.roll.includes(q)||s.course.toLowerCase().includes(q))&&(f=="all"||s.course==f));let tb=document.getElementById("tbody");tb.innerHTML="";filtered.forEach(s=>{let realIdx=students.indexOf(s);tb.innerHTML+=`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.age}</td><td>${s.gender}</td><td>${s.course}</td><td>${s.email}</td><td><button class="edit" onclick="editStudent(${realIdx})">Edit</button><button class="del" onclick="deleteStudent(${realIdx})">Delete</button></td></tr>`});document.getElementById("empty").innerText=filtered.length==0?"No students found":"";document.getElementById("totalCount").innerText=students.length;document.getElementById("maleCount").innerText=students.filter(s=>s.gender=="Male").length;document.getElementById("femaleCount").innerText=students.filter(s=>s.gender=="Female").length}
+render();
+</script>
+</body>
+</html>
